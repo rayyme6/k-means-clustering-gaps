@@ -5,12 +5,15 @@ CXXFLAGS = -O2 -fopenmp
 
 # Targets
 
-all: baseline task1 sequential
+all: baseline task1 task2 sequential
 
 # Your parallel version
 
 task1: main_parallel.cpp
 	$(CXX) $(CXXFLAGS) -o task1 main_parallel.cpp
+
+task2: main_parallel_task2.cpp
+	$(CXX) $(CXXFLAGS) -o task2 main_parallel_task2.cpp
 
 # Original parallel (baseline)
 
@@ -25,13 +28,14 @@ sequential: original_code/Parallel-K-Means-master/main_sequential.cpp
 # Run all experiments
 
 run:
-	for T in 1 2 4 8; do 
-	echo "--- $$T threads ---"; 
-	OMP_NUM_THREADS=$$T ./baseline; 
-	OMP_NUM_THREADS=$$T ./task1; 
+	for T in 1 2 4 8; do \
+		echo "--- $$T threads ---"; \
+		OMP_NUM_THREADS=$$T ./baseline; \
+		OMP_NUM_THREADS=$$T ./task1; \
+		OMP_NUM_THREADS=$$T ./task2; \
 	done
 
 # Clean binaries
 
 clean:
-	rm -f baseline task1 sequential
+	rm -f baseline task1 sequential task2
