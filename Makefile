@@ -1,11 +1,11 @@
 # Compiler
 
 CXX = g++
-CXXFLAGS = -O2 -fopenmp
+CXXFLAGS = -O2 -fopenmp -mavx2
 
 # Targets
 
-all: baseline task1 task2 sequential
+all: baseline task1 task2 task3 sequential
 
 # Your parallel version
 
@@ -14,6 +14,9 @@ task1: main_parallel.cpp
 
 task2: main_parallel_task2.cpp
 	$(CXX) $(CXXFLAGS) -o task2 main_parallel_task2.cpp
+
+task3: main_parallel_task3.cpp
+	$(CXX) $(CXXFLAGS) -o task3 main_parallel_task3.cpp
 
 # Original parallel (baseline)
 
@@ -33,9 +36,10 @@ run:
 		OMP_NUM_THREADS=$$T ./baseline; \
 		OMP_NUM_THREADS=$$T ./task1; \
 		OMP_NUM_THREADS=$$T ./task2; \
+		OMP_NUM_THREADS=$$T ./task3; \
 	done
 
 # Clean binaries
 
 clean:
-	rm -f baseline task1 sequential task2
+	rm -f baseline task1 sequential task2 task3
