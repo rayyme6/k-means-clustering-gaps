@@ -2,6 +2,8 @@
 #include <cmath>
 #include <fstream>
 #include <chrono>
+#include <cstdlib>
+#include <string>
 #include "Point.h"
 #include "Cluster.h"
 #include <omp.h>
@@ -27,7 +29,10 @@ int main() {
     printf("Number of clusters %d\n", num_cluster);
     printf("Number of processors: %d\n", omp_get_num_procs());
 
-    srand(int(time(NULL)));
+    unsigned int seed = (unsigned int)time(NULL);
+    const char* verif_seed = getenv("VERIF_SEED");
+    if (verif_seed) seed = (unsigned int) std::stoul(verif_seed);
+    srand(seed);
 
     double time_point1 = omp_get_wtime();
     printf("Starting initialization..\n");
@@ -89,6 +94,21 @@ int main() {
         draw_chart_gnu(points);
     }catch(int e){
         printf("Chart not available, gnuplot not found");
+    }
+    // Verification output (optional)
+    const char* ver = std::getenv("VERIF");
+    if (ver != nullptr) {
+        std::ofstream fout("baseline_result.txt");
+        if (fout.good()) {
+            fout << "iterations " << iterations << "\n";
+            fout << "total_time " << duration << "\n";
+            fout << "time_per_iteration " << (iterations > 0 ? duration / iterations : 0.0) << "\n";
+            fout << "centroids\n";
+            for (size_t i = 0; i < clusters.size(); i++) {
+                fout << clusters[i].get_x_coord() << " " << clusters[i].get_y_coord() << "\n";
+            }
+            fout.close();
+        }
     }
 
     return 0;
@@ -215,4 +235,3 @@ void draw_chart_gnu(vector<Point> &points){
     remove("data.txt");
 
 }
-

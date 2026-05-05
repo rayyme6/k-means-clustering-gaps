@@ -48,6 +48,17 @@ public:
     double get_x_coord() const { return this->x_coord; }
     double get_y_coord() const { return this->y_coord; }
 
+    // ── MPI ACCESSORS ────────────────────────────────────────────────────────
+    double get_new_x_coord() const { return new_x_coord; }
+    double get_new_y_coord() const { return new_y_coord; }
+    int    get_accum_size()  const { return size; }
+    void   set_accumulators(double sum_x, double sum_y, int count) {
+        new_x_coord = sum_x; new_y_coord = sum_y; size = count;
+    }
+    void   set_x_coord(double x) { x_coord = x; }
+    void   set_y_coord(double y) { y_coord = y; }
+    // ─────────────────────────────────────────────────────────────────────────
+
     // ─────────────────────────────────────────────────────────────────────────
     // CHANGE (Task 6): epsilon convergence instead of exact equality
     //

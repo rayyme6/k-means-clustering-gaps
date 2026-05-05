@@ -10,9 +10,16 @@ BASE_FLAGS = -fopenmp -mavx2
 FLAGS_O2   = -O2 $(BASE_FLAGS)
 FLAGS_O3   = -O3 -march=native -mfma $(BASE_FLAGS)
 
+# Optional OpenCL flags (for task5_opencl)
+OPENCL_CFLAGS = $(shell pkg-config --cflags OpenCL 2>/dev/null)
+OPENCL_LIBS = $(shell pkg-config --libs OpenCL 2>/dev/null)
+ifeq ($(strip $(OPENCL_LIBS)),)
+OPENCL_LIBS = -lOpenCL
+endif
+
 # ─── Targets ─────────────────────────────────────────────────────────────────
-# CHANGE: added task3_fixed, task5, final to the all target
-all: sequential baseline task1 task2 task3 task3_fixed task5 final
+# Build CPU/OpenMP/MPI paths by default. OpenCL is optional via task5_opencl.
+all: sequential baseline task1 task2 task3 final mpi
 
 # Sequential baseline (Sestini original)
 sequential: original_code/Parallel-K-Means-master/main_sequential.cpp
@@ -39,17 +46,31 @@ task3: main_parallel_task3.cpp
 final: main_parallel_final.cpp Cluster_final.h
 	$(CXX) $(FLAGS_O3) -o final main_parallel_final.cpp
 
+# MPI Hybrid target
+# Keep the MPI build aligned with the baseline optimization level for fair comparison.
+mpi: main_parallel_mpi.cpp Cluster_final.h
+	mpic++ $(FLAGS_O2) -o mpi main_parallel_mpi.cpp
+
+# Task 5: OpenCL experimental path (GPU assignment + CPU reduction)
+task5_opencl: task5/main_opencl.cpp task5/kmeans_assign.cl
+	$(CXX) -O3 -fopenmp $(OPENCL_CFLAGS) -o task5_opencl task5/main_opencl.cpp $(OPENCL_LIBS)
+
 # ─── Run experiments ─────────────────────────────────────────────────────────
-# CHANGE: added task3_fixed, task5, final to the run loop
 run:
 	for T in 1 2 4 8; do \
 		echo "--- $$T threads ---"; \
 		OMP_NUM_THREADS=$$T ./baseline; \
 		OMP_NUM_THREADS=$$T ./task1; \
 		OMP_NUM_THREADS=$$T ./task2; \
-		OMP_NUM_THREADS=$$T ./task3_fixed; \
-		OMP_NUM_THREADS=$$T ./task5; \
+		OMP_NUM_THREADS=$$T ./task3; \
 		OMP_NUM_THREADS=$$T ./final; \
+	done
+
+# Run MPI version (1,2,4,8 ranks)
+run_mpi:
+	for R in 1 2 4 8; do \
+		echo "--- $$R MPI ranks ---"; \
+		mpirun -np $$R ./mpi; \
 	done
 
 # Run only the final version across thread counts (quick benchmark)
@@ -58,9 +79,22 @@ run_final:
 		echo "--- $$T threads ---"; \
 		OMP_NUM_THREADS=$$T ./sequential; \
 		OMP_NUM_THREADS=$$T ./final; \
-	done
+			done
+
+# Run OpenCL experiment with configurable problem size
+run_task5_opencl: task5_opencl
+	./task5_opencl $(NPOINTS) $(NCLUSTERS) $(MAX_ITERS)
 
 # ─── Clean ───────────────────────────────────────────────────────────────────
-# CHANGE: added task3_fixed, task5, final to clean
 clean:
-	rm -f sequential baseline task1 task2 task3 task3_fixed task5 final
+	rm -f sequential baseline task1 task2 task3 final mpi task5_opencl
+
+verify:
+	@echo "Verifying MPI vs baseline with fixed seed..."
+	@if command -v mpirun >/dev/null 2>&1; then \
+		OMP_NUM_THREADS=1 VERIF=1 VERIF_SEED=123 mpirun -np 1 ./mpi; \
+	else \
+		echo "mpirun not found, skipping MPI run"; \
+	fi
+	OMP_NUM_THREADS=1 VERIF=1 VERIF_SEED=123 ./baseline
+	python3 tools/verify_kmeans_results.py

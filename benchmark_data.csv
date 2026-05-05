@@ -1,0 +1,17 @@
+Configuration,Threads/Ranks,Time_Seconds,Speedup_vs_Sequential,Notes
+Sequential Baseline,1,0.447260,1.000,Reference
+OpenMP Baseline,1,0.691635,0.647,Baseline 1T
+OpenMP Baseline,2,1.004290,0.445,Baseline 2T
+OpenMP Baseline,4,1.141231,0.392,Baseline 4T - Slowest
+OpenMP Baseline,8,1.010848,0.442,Baseline 8T
+MPI Hybrid,1,0.542000,0.825,MPI 1R
+MPI Hybrid,2,0.456000,0.981,MPI 2R - Near sequential parity
+MPI Hybrid,4,0.234000,1.911,MPI 4R - Fastest
+MPI Hybrid,8,,NaN,MPI 8R - Timeout or system limitation
+
+Comparison,Configuration_1,Configuration_2,Speedup_Ratio,Improvement_Percent
+MPI_vs_Baseline,MPI 2R,Baseline 2T,2.202,120.2
+MPI_vs_Baseline,MPI 4R,Baseline 4T,4.877,387.7
+MPI_vs_OpenMP_Base,MPI 1R,OpenMP 1T,0.784,21.6
+MPI_vs_OpenMP_Base,MPI 2R,OpenMP 2T,0.454,120.2
+MPI_vs_OpenMP_Base,MPI 4R,OpenMP 4T,0.205,387.7

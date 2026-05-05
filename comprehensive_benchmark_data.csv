@@ -1,0 +1,21 @@
+Implementation,Config,Time_Seconds,Speedup_vs_Sequential,Efficiency_Percent,Iteration_per_sec
+Sequential,1,0.462673,1.0,100.0,43.28
+Baseline,1 threads,0.483192,0.957,95.7,41.39
+Baseline,2 threads,0.679228,0.681,34.0,29.43
+Baseline,4 threads,1.110813,0.416,10.4,18.00
+Baseline,8 threads,1.104412,0.418,5.2,18.12
+Task1,1 threads,0.456216,1.014,101.4,43.79
+Task1,2 threads,0.330262,1.400,70.0,60.54
+Task1,4 threads,0.309389,1.495,37.3,64.70
+Task1,8 threads,0.190936,2.423,30.2,104.76
+Task2,1 threads,0.413121,1.119,111.9,48.41
+Task2,2 threads,0.299609,1.544,77.2,66.75
+Task2,4 threads,0.289472,1.598,39.9,69.10
+Task2,8 threads,0.267122,1.732,21.6,74.93
+Task3,1 threads,0.134025,3.452,345.2,149.25
+Task3,2 threads,0.250706,1.845,92.2,79.78
+Task3,4 threads,0.188765,2.451,61.2,105.97
+Task3,8 threads,0.195550,2.366,29.5,102.28
+MPI,1 ranks,1.242,0.372,37.2,16.11
+MPI,2 ranks,0.597,0.774,38.7,33.50
+MPI,4 ranks,0.861,0.537,13.4,23.23
