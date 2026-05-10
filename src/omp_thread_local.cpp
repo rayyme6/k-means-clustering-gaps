@@ -32,28 +32,13 @@ int main() {
     double time_point1 = omp_get_wtime();
     printf("Starting initialization..\n");
 
-    vector<Point> points;
-    vector<Cluster> clusters;
+    printf("Creating points..\n");
+    vector<Point> points = init_point(num_point);
+    printf("Points initialized \n");
 
-    //The Cluster Initialization and the Point initialization are in parallel
-#pragma omp parallel
-    {
-#pragma omp sections
-        {
-#pragma omp section
-            {
-                printf("Creating points..\n");
-                points = init_point(num_point);
-                printf("Points initialized \n");
-            }
-#pragma omp section
-            {
-                printf("Creating clusters..\n");
-                clusters = init_cluster(num_cluster);
-                printf("Clusters initialized \n");
-            }
-        }
-    }
+    printf("Creating clusters..\n");
+    vector<Cluster> clusters = init_cluster(num_cluster);
+    printf("Clusters initialized \n");
 
     double time_point2 = omp_get_wtime();
     double duration = time_point2 - time_point1;
@@ -95,6 +80,7 @@ int main() {
 
 
 }
+
 
 //Initialize num_point Points
 vector<Point> init_point(int num_point){

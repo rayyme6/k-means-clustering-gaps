@@ -229,7 +229,7 @@ void compute_distance(PointCloud &pts, vector<Cluster> &clusters) {
                 //   killing performance. Zero memory traffic. Pure registers.
             }
 
-            // ── Extract results — happens ONCE per group of 4, outside loop ──
+            // ── Extract results — happens ONCE per group of 4, outside the cluster loop ──
             // Only now do we move data from SIMD registers to scalar memory.
             double final_dist[4];   // unused but kept for clarity / debugging
             double final_idx[4];

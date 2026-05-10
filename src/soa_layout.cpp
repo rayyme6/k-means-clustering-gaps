@@ -26,7 +26,6 @@ using namespace std::chrono;
 //   A 64-byte cache line holds 8 doubles — 8 x-values or 8 y-values.
 //   The inner loop reads x[i] then y[i] from their own arrays; no cluster_id
 //   bytes are loaded at all during distance computation.
-//   This maximises effective cache line utilisation and memory throughput.
 // ─────────────────────────────────────────────────────────────────────────────
 struct PointCloud {
     vector<double> x;

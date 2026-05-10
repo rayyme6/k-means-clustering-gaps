@@ -7,22 +7,6 @@
 #include <omp.h>
 #include <immintrin.h>  // AVX2 + FMA intrinsics
 
-// ─────────────────────────────────────────────────────────────────────────────
-// COMPILE FLAGS FOR THIS FILE:
-//   g++ -O3 -march=native -fopenmp -mfma -mavx2 -o final main_parallel_final.cpp
-//
-// Changes vs task3_fixed:
-//   -O2  → -O3          auto-vectorise, unroll, inline aggressively
-//   (none) → -march=native  use every instruction the specific CPU supports
-//   (none) → -mfma          enable Fused Multiply-Add instructions
-//
-// Code-level changes:
-//   1. K-means++ initialisation  (init_cluster_kmeanspp)
-//   2. Epsilon convergence       (Cluster_final.h)
-//   3. FMA in distance loop      (_mm256_fmadd_pd)
-//   4. Dynamic OpenMP scheduling (schedule(dynamic, 1000))
-// ─────────────────────────────────────────────────────────────────────────────
-
 using namespace std;
 
 struct PointCloud {
@@ -112,7 +96,7 @@ PointCloud init_point(int n) {
 //   spreading them out before useful convergence begins.
 //
 // K-means++ (new): each new centroid is placed with probability proportional
-//   to its squared distance from the nearest existing centroid.
+// to its squared distance from the nearest existing centroid.
 //   Centroids are forced to be far apart from the start.
 //   Result: convergence in 3-6 iterations instead of 20.
 //
@@ -324,9 +308,6 @@ bool update_clusters(vector<Cluster> &clusters) {
     bool conv = false;
     for (int i = 0; i < (int)clusters.size(); i++) {
         conv = clusters[i].update_coords() || conv;  // CHANGE: || conv not just =
-        // Original used conv = clusters[i].update_coords() which meant only
-        // the LAST cluster's movement determined convergence.
-        // Fixed: conv stays true if ANY cluster moved.
         clusters[i].free_point();
     }
     return conv;
