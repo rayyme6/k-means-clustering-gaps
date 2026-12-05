@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/portfolio-banner.svg" alt="Parallel K-Means — HIGH-PERFORMANCE COMPUTING" width="100%"></p>
+
 # K-Means Clustering — Progressive Parallelisation
 
 **FAST NUCES — Parallel and Distributed Computing, Spring 2025**  
